@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>素因数スプリット</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="素因数スプリット">
+<meta name="theme-color" content="#ffcb2e">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{--sun:#ffcb2e;--sun2:#ffb01f;--ink:#2a1747;--mon:#6b3df0;--dock:#3a1f7a;--hit:#ff4668;--paper:#fff8e3}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--sun);color:var(--ink);color-scheme:light;font:500 16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+h1,h2,.big{font-family:"Dela Gothic One","M PLUS Rounded 1c",sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:800 16px/1.2 "M PLUS Rounded 1c",sans-serif;color:var(--ink);border:0;border-radius:16px;min-height:48px;padding:8px 14px;background:var(--paper);cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.go{background:var(--hit);color:#fff;font-size:21px;min-height:62px;box-shadow:0 6px 0 #b81f42;text-shadow:0 1px 2px #9c1735}
+.sub{background:var(--mon);box-shadow:0 6px 0 #431bb4;text-shadow:none}.sub:active{box-shadow:0 2px 0 #431bb4!important}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #b81f42}
+main{height:100%;max-width:620px;margin:auto;display:flex;flex-direction:column}
+.pad{padding:16px max(16px,4vw)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d5cff"/><stop offset="1" stop-color="#5a2be0"/></linearGradient>
+<symbol id="mon" viewBox="0 0 320 270">
+<ellipse cx="160" cy="254" rx="118" ry="13" fill="#d98a00"/>
+<path d="M82 78Q50 52 58 12Q92 22 114 56ZM238 78Q270 52 262 12Q228 22 206 56Z" fill="#ff4668"/>
+<path d="M58 12Q50 52 82 78L92 70Q66 46 58 12Z" fill="#c92a50"/>
+<path d="M34 178Q4 170 8 138Q30 134 46 152ZM286 178Q316 170 312 138Q290 134 274 152Z" fill="#5a2be0"/>
+<path d="M160 40C240 40 290 92 290 164C290 226 244 250 160 250C76 250 30 226 30 164C30 92 80 40 160 40Z" fill="url(#g)"/>
+<path d="M290 164C290 226 244 250 160 250C110 250 74 241 52 222C110 236 250 236 282 126Q290 143 290 164Z" fill="#431bb4"/>
+<path d="M66 108Q92 64 140 57" fill="none" stroke="#c3a8ff" stroke-width="9" stroke-linecap="round"/>
+<circle cx="116" cy="101" r="23" fill="#fff"/><circle cx="204" cy="101" r="23" fill="#fff"/>
+<circle cx="121" cy="105" r="11" fill="#2a1747"/><circle cx="199" cy="105" r="11" fill="#2a1747"/>
+<circle cx="125" cy="100" r="4" fill="#fff"/><circle cx="203" cy="100" r="4" fill="#fff"/>
+<path d="M140 119Q160 134 180 119" fill="none" stroke="#2a1747" stroke-width="6" stroke-linecap="round"/>
+<path d="M148 124l5 10 6-7z" fill="#fff"/>
+</symbol></defs></svg>
+
+<main>
+<style>
+#title{flex:1;overflow:auto;display:flex;flex-direction:column;gap:14px;justify-content:safe center}
+#title h1{font-size:clamp(34px,10.5vw,54px);text-align:center}
+#title p{margin:0;text-align:center}
+.stage{position:relative;width:min(100%,300px,32vh);margin:auto;aspect-ratio:320/270}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.stage b{position:absolute;inset:50% 0 10%;display:grid;place-items:center;color:#fff;font-size:clamp(44px,8.5vh,68px)}
+.blocks{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;min-height:46px}
+.blk{min-width:44px;height:44px;padding:0 8px;border-radius:12px;display:grid;place-items:center;font:400 22px/1 "Dela Gothic One",sans-serif;background:var(--c);box-shadow:inset 0 -5px 0 #0003;animation:pop .25s}
+@keyframes pop{from{transform:scale(.3) translateY(-30px)}}
+#levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#levels button{display:grid;gap:3px;justify-items:center;padding:10px 2px;font-size:18px}
+#levels small{font-size:13px;font-weight:500}
+#levels [aria-pressed=true]{background:var(--ink);color:#fff}
+</style>
+<section id="title" class="pad">
+  <h1>素因数スプリット</h1>
+  <div class="stage"><svg aria-hidden="true"><use href="#mon"/></svg><b class="big">60</b></div>
+  <div class="blocks" id="demo"></div>
+  <p>素数で割って、1になるまで分解しよう。</p>
+  <div id="levels" role="group" aria-label="レベル"></div>
+  <p id="best"></p>
+  <button class="go" id="start">60秒チャレンジ</button>
+  <button class="go sub" id="drill">プラクティス（10問）</button>
+  <div class="row"><button id="practice">練習（5問）</button><button id="weak">苦手を復習</button></div>
+  <div class="row"><button id="rec">記録</button><button id="help">遊び方</button><button id="snd"></button></div>
+</section>
+
+<style>
+#game{flex:1;display:flex;flex-direction:column}
+.hud{display:flex;align-items:center;gap:12px;padding-bottom:6px}
+.hud div{flex:1;line-height:1.15;font-size:13px}.hud .big{display:block;font-size:25px}
+#pause{width:52px;padding:0;font-size:15px}
+.bar{height:12px;border-radius:9px;background:#0002;margin:0 max(16px,4vw);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left}
+.bar.hot i{background:#d3143f}
+#dots{padding-top:10px;display:flex;gap:10px;justify-content:center}
+#dots i{width:16px;height:16px;border-radius:50%;background:#0002}#dots .o{background:var(--ink)}#dots .x{background:var(--hit)}
+#field{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:0;padding:4px 16px}
+#field .stage{margin:0 auto}
+#body{position:absolute;inset:0;transition:transform .15s;transform-origin:50% 95%}
+#field.bad .stage{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-14px)}50%{transform:translateX(12px)}75%{transform:translateX(-7px)}}
+#calc{text-align:center;font-weight:800;font-size:21px;min-height:32px}
+#msg{min-height:34px;text-align:center;font-weight:800;font-size:20px}
+#field.bad #msg{color:#a80a31}
+#dock{background:var(--dock);padding:16px max(14px,3vw) max(18px,env(safe-area-inset-bottom));border-radius:26px 26px 0 0}
+#keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#keys button{position:relative;height:clamp(54px,9vh,76px);background:var(--c);font:400 27px/1 "Dela Gothic One",sans-serif;box-shadow:inset 0 -6px 0 #0003}
+#keys button:active{transform:translateY(3px)}
+#keys button:disabled{background:#54388f;color:#a893d6;box-shadow:none;cursor:default}
+#keys .pr{grid-column:1/-1;background:#fff;font-size:21px}
+#keys button:focus-visible{outline-color:#fff}
+kbd{display:none;position:absolute;right:9px;top:7px;font:800 13px/1 "M PLUS Rounded 1c",sans-serif}
+@media(hover:hover) and (pointer:fine){kbd{display:block}}
+</style>
+<section id="game" hidden>
+  <div class="hud pad"><div><span id="l1"></span><span class="big" id="v1"></span></div><div><span id="l2"></span><span class="big" id="v2"></span></div><div>コンボ<span class="big" id="v3"></span></div><button id="pause">休止</button></div>
+  <div class="bar" id="qbar"><i></i></div><div id="dots"></div>
+  <div id="field">
+    <div class="stage"><div id="body"><svg aria-hidden="true"><use href="#mon"/></svg></div><b class="big" id="num"></b></div>
+    <div id="calc"></div>
+    <div class="blocks" id="tray"></div>
+    <div id="msg" role="status"></div>
+  </div>
+  <div id="dock"><div id="keys"></div></div>
+</section>
+
+<style>
+#result,#records{flex:1;overflow:auto;display:flex;flex-direction:column;gap:16px}
+#result h2,#records h2{font-size:32px}
+#score{font-size:clamp(54px,17vw,86px)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:13px}
+.stats .big{display:block;font-size:25px;margin-top:4px}
+.list{margin:0;padding:0;list-style:none;background:var(--paper);border-radius:16px}
+.list li{display:flex;gap:12px;justify-content:space-between;padding:10px 16px;border-bottom:2px solid #f0dfae}
+.list li:last-child{border:0}.list b{font-weight:800}
+h3{margin:0;font-size:18px}
+dialog{border:0;border-radius:24px;background:var(--paper);color:var(--ink);padding:24px;width:min(92vw,440px);max-height:88vh;overflow:auto}
+dialog::backdrop{background:#2a1747cc}
+dialog button{width:100%;margin-top:10px;background:var(--sun)}
+dialog .go{background:var(--hit)}
+dialog li{margin-bottom:8px}dialog ul{padding-left:1.3em}
+</style>
+<section id="result" class="pad" hidden>
+  <h2 id="rh"></h2>
+  <div class="big" id="score"></div>
+  <div class="stats" id="rs"></div>
+  <h3 id="mh"></h3><ul class="list" id="ml"></ul>
+  <button class="go" id="again">もう一度</button>
+  <div class="row"><button id="redo">間違えた数を練習</button><button id="home">タイトルへ</button></div>
+</section>
+<section id="records" class="pad" hidden>
+  <h2>記録</h2>
+  <ul class="list" id="bl"></ul>
+  <div class="stats" id="ts"></div>
+  <h3>最近のチャレンジ</h3><ul class="list" id="hl"></ul>
+  <button id="back">タイトルへ</button><button id="wipe">記録を消す</button>
+</section>
+</main>
+
+<dialog id="pd"><h2>休止中</h2><button class="go" id="resume">再開</button><button id="quit">やめてタイトルへ</button></dialog>
+<dialog id="hd"><h2>遊び方</h2><ul>
+<li>出た数の素因数をすべて押す。順番は自由。12なら「2・2・3」。</li>
+<li>割ったあとの残りが素数だと気づいたら「残りは素数」で一気に完成。12なら「2・2・残りは素数」でもOK。</li>
+<li>チャレンジは60秒。1問10秒を超えるか、違うボタンを押すとミスで次の問題へ。答えの表示中は時計が止まる。</li>
+<li>得点＝（素因数の個数×100＋残り秒×10）×コンボ倍率。倍率は1連続ごとに0.1ずつ上がり、最大2倍。</li>
+<li>プラクティスは10問。1問20秒で、全体の制限時間はなし。元の数と割り算の途中が両方表示され、間違えても時間内ならやり直せる。</li>
+<li>練習（5問）は時間無制限。割ったあとの残りの数が表示され、間違えてもやり直せる。</li>
+<li>ミスした数は「苦手を復習」にたまり、プラクティスや練習で一発正解すると消える。</li>
+<li>キーボード：A S D F／J K L ;、スペースで「残りは素数」、Escで休止。</li>
+</ul><button id="hc">閉じる</button></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), P=[2,3,5,7,11,13,17,19], KEY=['a','s','d','f','j','k','l',';'];
+const COL=['#ff9db0','#ffc46b','#ffe76a','#a9ec7c','#6fe3cf','#7fcbff','#b9b4ff','#f5a6f2'];
+const LV=[{m:5,max:150,k:3},{m:7,max:250,k:4},{m:13,max:400,k:6},{m:19,max:700,k:8}];
+const factor=n=>{const f=[];for(let p=2;p*p<=n;p++)while(n%p===0){f.push(p);n/=p}if(n>1)f.push(n);return f};
+const isPrime=n=>n>1&&factor(n).length===1;
+const sup=n=>n>1?String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]):'';
+const expr=n=>{const c={};factor(n).forEach(p=>c[p]=(c[p]||0)+1);return Object.keys(c).map(p=>p+sup(c[p])).join('×')};
+const POOL=LV.map(l=>{const a=[];for(let n=4;n<=l.max;n++){const f=factor(n);if(f.length>1&&f.length<7&&f[f.length-1]<=l.m)a.push(n)}return a});
+// 新しく加わる素数を含む数
+const FOCUS=POOL.map((a,i)=>i?a.filter(n=>Math.max(...factor(n))>LV[i-1].m):a);
+const blk=p=>`<span class="blk" style="--c:${COL[P.indexOf(p)]||'#fff'}">${p}</span>`;
+
+const KEYNAME='prime-split-v1';
+let D={lv:0,snd:true,hist:[],weak:{},tot:{plays:0,ok:0,miss:0,combo:0},best:[0,0,0,0],most:[0,0,0,0]};
+try{const s=JSON.parse(localStorage.getItem(KEYNAME));if(s)D={...D,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEYNAME,JSON.stringify(D))}catch(e){}};
+
+let ac;
+const beep=(fs,type='triangle',len=.1)=>{if(!D.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*len*.8;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)})}catch(e){}};
+
+const show=id=>{for(const s of ['title','game','result','records'])$(s).hidden=s!==id;$(id).scrollTop=0};
+let S=null,last=null;
+
+function title(){
+  S=null;show('title');
+  $('levels').innerHTML=LV.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===D.lv}">Lv.${i+1}<small>${l.m}以下</small></button>`).join('');
+  $('best').textContent=D.best[D.lv]?`Lv.${D.lv+1}のベスト ${D.best[D.lv].toLocaleString()}点・最多${D.most[D.lv]}問`:`Lv.${D.lv+1}は${LV[D.lv].m}以下の素数だけで割り切れる数`;
+  const w=Object.keys(D.weak).length;$('weak').textContent=w?`苦手を復習（${w}）`:'苦手を復習';$('weak').disabled=!w;$('weak').style.opacity=w?1:.55;
+  $('snd').textContent=D.snd?'音 オン':'音 オフ';
+}
+function begin(mode,list){
+  const lv=D.lv;
+  if(list){list=[...list].sort(()=>Math.random()-.5).slice(0,10)}
+  S={mode,list,lv,total:list?list.length:mode==='pt'?10:5,lim:mode==='pt'?20:10,left:60,q:10,score:0,ok:0,miss:0,combo:0,max:0,missed:[],recent:[],res:[],phase:'play',paused:false,wait:0};
+  last={mode,list};
+  const top=list?Math.max(...list.map(n=>Math.max(...factor(n)))):LV[lv].m;
+  $('keys').innerHTML=P.map((p,i)=>`<button data-p="${p}" style="--c:${COL[i]}" ${p>top?'disabled':''}>${p}<kbd>${KEY[i].toUpperCase()}</kbd></button>`).join('')+'<button class="pr" data-p="0">残りは素数<kbd>Space</kbd></button>';
+  $('qbar').hidden=mode==='pr';$('calc').hidden=mode!=='pt';$('dots').hidden=mode==='ta';
+  $('l1').textContent=mode==='ta'?'残り':'問題';$('l2').textContent=mode==='ta'?'スコア':'一発正解';
+  show('game');next();
+}
+function pick(){
+  if(S.list)return S.list[S.res.length];
+  const a=Math.random()<.65?FOCUS[S.lv]:POOL[S.lv];let n;
+  do n=a[Math.random()*a.length|0];while(S.recent.includes(n));
+  S.recent.push(n);if(S.recent.length>10)S.recent.shift();return n;
+}
+function next(){
+  if(S.mode!=='ta'&&S.res.length>=S.total)return finish();
+  if(S.mode==='ta'&&S.left<=0)return finish();
+  S.n=S.rem=pick();S.got=[];S.q=S.lim;S.err=false;S.phase='play';
+  $('field').className='';$('msg').textContent='';draw();
+}
+function draw(){
+  $('num').textContent=S.mode==='pr'?S.rem:S.n;
+  $('calc').textContent=S.got.length&&S.phase==='play'?`${[S.n,...S.got].join(' ÷ ')} = ${S.rem}`:'';
+  $('tray').innerHTML=S.got.map(blk).join('');
+  $('body').style.transform=`scale(${S.phase==='clear'?.72:.76+.24*Math.log(S.rem)/Math.log(S.n)})`;
+  $('v2').textContent=S.mode==='ta'?S.score.toLocaleString():S.ok;$('v3').textContent=S.combo;
+  if(S.mode!=='ta'){$('v1').textContent=`${Math.min(S.res.length+(S.phase==='play'?1:0),S.total)}/${S.total}`;
+    $('dots').innerHTML=Array.from({length:S.total},(_,i)=>`<i class="${S.res[i]===undefined?'':S.res[i]?'o':'x'}"></i>`).join('')}
+}
+const shake=()=>{const f=$('field');f.className='';void f.offsetWidth;f.className='bad'};
+function note(){if(!S.missed.includes(S.n))S.missed.push(S.n);D.weak[S.n]=1;save()}
+function miss(why){
+  beep([190,140],'square',.13);note();S.combo=0;
+  if(S.mode==='ta'){S.miss++;S.phase='reveal';S.wait=1.5;draw();shake();$('msg').textContent=`${why} ${S.n} = ${expr(S.n)}`}
+  else{if(!S.err)S.miss++;S.err=true;draw();shake();$('msg').textContent=why}
+}
+function timeout(){
+  if(S.mode==='ta')return miss('時間切れ');
+  beep([190,140],'square',.13);note();S.combo=0;if(!S.err)S.miss++;
+  S.res.push(false);S.phase='reveal';S.wait=2.5;draw();shake();$('msg').textContent=`時間切れ ${S.n} = ${expr(S.n)}`;
+}
+function press(p){
+  if(!S||S.paused||S.phase!=='play')return;
+  if(p===0){if(!isPrime(S.rem))return miss(S.mode==='ta'?'まだ割れる！':`${S.rem}はまだ割れるよ`);p=S.rem}
+  else if(S.rem%p)return miss(S.mode==='ta'?'ミス！':`${S.rem}は${p}で割り切れない`);
+  S.got.push(p);S.rem/=p;$('field').className='';$('msg').textContent='';
+  if(S.rem>1){beep([420+S.got.length*70]);return draw()}
+  S.phase='clear';S.wait=S.mode==='ta'?.35:1;
+  if(!S.err){S.ok++;S.combo++;S.max=Math.max(S.max,S.combo);if(S.mode!=='ta'){delete D.weak[S.n];save()}}
+  if(S.mode==='ta')S.score+=Math.round((S.got.length*100+Math.ceil(S.q)*10)*Math.min(2,1+(S.combo-1)*.1));
+  else S.res.push(!S.err);
+  S.rem=1;beep([660,880,1100]);draw();$('num').textContent=S.n;$('msg').textContent=`${S.n} = ${expr(S.n)}`;
+}
+let prev=0;
+function tick(t){
+  const dt=Math.min(.25,(t-prev)/1000);prev=t;
+  if(S&&!S.paused){
+    if(S.phase!=='play'){S.wait-=dt;if(S.wait<=0)next()}
+    else if(S.mode!=='pr'){
+      S.q-=dt;if(S.mode==='ta')S.left-=dt;
+      if(S.left<=0)finish();else if(S.q<=0)timeout();
+    }
+    if(S&&S.mode==='ta')$('v1').textContent=Math.ceil(Math.max(0,S.left))+'秒';
+    if(S&&S.mode!=='pr'){const b=$('qbar');b.firstElementChild.style.transform=`scaleX(${Math.max(0,S.q/S.lim)})`;b.classList.toggle('hot',S.q<S.lim*.3)}
+  }
+  requestAnimationFrame(tick);
+}
+const cells=a=>a.map(([k,v])=>`<div>${k}<span class="big">${v}</span></div>`).join('');
+const rate=(o,m)=>o+m?Math.round(o/(o+m)*100)+'%':'—';
+function finish(){
+  const s=S;S=null;let rec=false;
+  if(s.mode==='ta'){
+    rec=s.score>D.best[s.lv];D.best[s.lv]=Math.max(D.best[s.lv],s.score);D.most[s.lv]=Math.max(D.most[s.lv],s.ok);
+    D.hist.unshift({lv:s.lv,score:s.score,ok:s.ok,miss:s.miss,t:Date.now()});D.hist.length=Math.min(100,D.hist.length);
+    const t=D.tot;t.plays++;t.ok+=s.ok;t.miss+=s.miss;t.combo=Math.max(t.combo,s.max);save();
+  }
+  $('rh').textContent=s.mode==='ta'?(rec?`Lv.${s.lv+1} 新記録！`:`Lv.${s.lv+1} 終了！`):s.mode==='pt'?`Lv.${s.lv+1} プラクティス終了！`:'練習おわり';
+  $('score').textContent=s.mode==='ta'?s.score.toLocaleString()+'点':`${s.ok}/${s.total}`;
+  $('rs').innerHTML=cells([[s.mode==='ta'?'正解':'一発正解',s.ok],['ミス',s.miss],['正答率',rate(s.ok,s.miss)],['最大コンボ',s.max]]);
+  $('mh').textContent=s.missed.length?'見直そう':'ミスなし。パーフェクト！';
+  $('ml').innerHTML=s.missed.map(n=>`<li><b>${n}</b><span>${expr(n)}</span></li>`).join('');
+  $('redo').hidden=!s.missed.length;last.missed=s.missed;
+  show('result');beep(rec?[523,659,784,1047]:[523,659],'triangle',.16);
+}
+function records(){
+  show('records');$('wipe').textContent='記録を消す';
+  $('bl').innerHTML=LV.map((l,i)=>`<li><b>Lv.${i+1}</b><span>${D.best[i]?`${D.best[i].toLocaleString()}点・最多${D.most[i]}問`:'まだ記録なし'}</span></li>`).join('');
+  const t=D.tot;$('ts').innerHTML=cells([['プレイ',t.plays],['正解',t.ok],['正答率',rate(t.ok,t.miss)],['最大コンボ',t.combo]]);
+  $('hl').innerHTML=D.hist.map(h=>{const d=new Date(h.t);return `<li><span>${d.getMonth()+1}/${d.getDate()} Lv.${h.lv+1}</span><span>${h.ok}問・ミス${h.miss}</span><b>${h.score.toLocaleString()}点</b></li>`}).join('')||'<li>チャレンジするとここに残ります</li>';
+}
+const pause=()=>{if(S&&!S.paused){S.paused=true;$('num').style.visibility='hidden';$('pd').showModal()}};
+const resume=()=>{$('num').style.visibility='';if(S)S.paused=false;if($('pd').open)$('pd').close()};
+const on=(i,f)=>$(i).addEventListener('click',f);
+
+$('demo').innerHTML=[2,2,3,5].map(blk).join('');
+on('levels',e=>{const b=e.target.closest('button');if(b){D.lv=+b.dataset.i;save();title()}});
+on('start',()=>{beep([523]);begin('ta')});on('practice',()=>{beep([523]);begin('pr')});
+on('drill',()=>{beep([523]);begin('pt')});
+on('weak',()=>begin('pr',Object.keys(D.weak).map(Number)));
+on('snd',()=>{D.snd=!D.snd;save();title();beep([660])});
+on('rec',records);on('back',title);on('home',title);
+on('again',()=>begin(last.mode,last.list));on('redo',()=>begin('pr',last.missed));
+on('help',()=>$('hd').showModal());on('hc',()=>$('hd').close());
+on('pause',pause);on('resume',resume);on('quit',()=>{resume();title()});
+$('pd').addEventListener('cancel',e=>{e.preventDefault();resume()});
+on('wipe',()=>{if($('wipe').textContent==='記録を消す'){$('wipe').textContent='本当に消す？もう一度押すと消えます';return}
+  D={...D,hist:[],weak:{},tot:{plays:0,ok:0,miss:0,combo:0},best:[0,0,0,0],most:[0,0,0,0]};save();records()});
+$('keys').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&e.button===0)press(+b.dataset.p)});
+$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)press(+b.dataset.p)});
+addEventListener('keydown',e=>{
+  if(!S||S.paused||e.repeat||e.ctrlKey||e.metaKey)return;
+  if(e.key==='Escape'){e.preventDefault();return pause()}
+  if(e.code==='Space'){e.preventDefault();return press(0)}
+  const i=KEY.indexOf(e.key.toLowerCase());if(i>=0&&!$('keys').children[i].disabled)press(P[i]);
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+title();requestAnimationFrame(t=>{prev=t;tick(t)});
+}
+</script>
+</body>
+</html>
