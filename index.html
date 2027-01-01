@@ -27,6 +27,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 main{height:100%;max-width:620px;margin:auto;display:flex;flex-direction:column}
 .pad{padding:16px max(16px,4vw)}
 .row{display:flex;gap:10px}.row>*{flex:1}
+.four{gap:8px}.four button{padding:8px 2px;font-size:14px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -59,22 +60,22 @@ main{height:100%;max-width:620px;margin:auto;display:flex;flex-direction:column}
 .blocks{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;min-height:46px}
 .blk{min-width:44px;height:44px;padding:0 8px;border-radius:12px;display:grid;place-items:center;font:400 22px/1 "Dela Gothic One",sans-serif;background:var(--c);box-shadow:inset 0 -5px 0 #0003;animation:pop .25s}
 @keyframes pop{from{transform:scale(.3) translateY(-30px)}}
-#levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-#levels button{display:grid;gap:3px;justify-items:center;padding:10px 2px;font-size:18px}
-#levels small{font-size:13px;font-weight:500}
-#levels [aria-pressed=true]{background:var(--ink);color:#fff}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lv button{display:grid;gap:3px;justify-items:center;padding:10px 2px;font-size:18px}
+.lv small{font-size:13px;font-weight:500}
+.lv [aria-pressed=true]{background:var(--ink);color:#fff}
 </style>
 <section id="title" class="pad">
   <h1>素因数スプリット</h1>
   <div class="stage"><svg aria-hidden="true"><use href="#mon"/></svg><b class="big">60</b></div>
   <div class="blocks" id="demo"></div>
   <p>素数で割って、1になるまで分解しよう。</p>
-  <div id="levels" role="group" aria-label="レベル"></div>
+  <div id="levels" class="lv" role="group" aria-label="レベル"></div>
   <p id="best"></p>
   <button class="go" id="start">60秒チャレンジ</button>
   <button class="go sub" id="drill">プラクティス（10問）</button>
   <div class="row"><button id="practice">練習（5問）</button><button id="weak">苦手を復習</button></div>
-  <div class="row"><button id="rec">記録</button><button id="help">遊び方</button><button id="snd"></button></div>
+  <div class="row four"><button id="rank">ランキング</button><button id="rec">記録</button><button id="help">遊び方</button><button id="snd"></button></div>
 </section>
 
 <style>
@@ -118,8 +119,8 @@ kbd{display:none;position:absolute;right:9px;top:7px;font:800 13px/1 "M PLUS Rou
 </section>
 
 <style>
-#result,#records{flex:1;overflow:auto;display:flex;flex-direction:column;gap:16px}
-#result h2,#records h2{font-size:32px}
+#result,#records,#ranking{flex:1;overflow:auto;display:flex;flex-direction:column;gap:16px}
+#result h2,#records h2,#ranking h2{font-size:32px}
 #score{font-size:clamp(54px,17vw,86px)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:13px}
 .stats .big{display:block;font-size:25px;margin-top:4px}
@@ -127,6 +128,10 @@ kbd{display:none;position:absolute;right:9px;top:7px;font:800 13px/1 "M PLUS Rou
 .list li{display:flex;gap:12px;justify-content:space-between;padding:10px 16px;border-bottom:2px solid #f0dfae}
 .list li:last-child{border:0}.list b{font-weight:800}
 h3{margin:0;font-size:18px}
+#rl li{align-items:center}#rl b:first-child{flex:0 0 3em}#rl .nm{flex:1;overflow-wrap:anywhere}#rl b:last-child{white-space:nowrap}
+#rl .me{background:var(--ink);color:#fff}#rl li:first-child{border-radius:16px 16px 0 0}#rl li:last-child{border-radius:0 0 16px 16px}#rl li:only-child{border-radius:16px}
+#name{width:100%;height:56px;margin-top:6px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:800 20px "M PLUS Rounded 1c",sans-serif;text-align:center;user-select:text;-webkit-user-select:text}
+#name:focus{outline:3px solid var(--mon)}dialog button:disabled{opacity:.5}
 dialog{border:0;border-radius:24px;background:var(--paper);color:var(--ink);padding:24px;width:min(92vw,440px);max-height:88vh;overflow:auto}
 dialog::backdrop{background:#2a1747cc}
 dialog button{width:100%;margin-top:10px;background:var(--sun)}
@@ -141,22 +146,32 @@ dialog li{margin-bottom:8px}dialog ul{padding-left:1.3em}
   <button class="go" id="again">もう一度</button>
   <div class="row"><button id="redo">間違えた数を練習</button><button id="home">タイトルへ</button></div>
 </section>
+<section id="ranking" class="pad" hidden>
+  <h2>ランキング</h2>
+  <div class="lv" id="rt" role="group" aria-label="ランキングのレベル"></div>
+  <ul class="list" id="rl"></ul>
+  <button id="rb"></button>
+</section>
 <section id="records" class="pad" hidden>
   <h2>記録</h2>
   <ul class="list" id="bl"></ul>
   <div class="stats" id="ts"></div>
   <h3>最近のチャレンジ</h3><ul class="list" id="hl"></ul>
-  <button id="back">タイトルへ</button><button id="wipe">記録を消す</button>
+  <button id="back">タイトルへ</button><button id="wipe"></button>
 </section>
 </main>
 
 <dialog id="pd"><h2>休止中</h2><button class="go" id="resume">再開</button><button id="quit">やめてタイトルへ</button></dialog>
+<dialog id="nd"><h2 id="nh"></h2><p id="np" style="margin:12px 0"></p>
+<label for="name">名前（10文字まで）</label><input id="name" maxlength="10" autocomplete="off" enterkeyhint="done">
+<button class="go" id="nok">ランキングに登録</button><button id="nno">登録しない</button></dialog>
 <dialog id="hd"><h2>遊び方</h2><ul>
 <li>出た数の素因数をすべて押す。順番は自由。12なら「2・2・3」。</li>
 <li>割ったあとの残りが素数だと気づいたら「残りは素数」で一気に完成。12なら「2・2・残りは素数」でもOK。</li>
 <li>チャレンジは60秒。1問10秒を超えるか、違うボタンを押すとミスで次の問題へ。答えの表示中は時計が止まる。</li>
 <li>得点＝（素因数の個数×100＋残り秒×10）×コンボ倍率。倍率は1連続ごとに0.1ずつ上がり、最大2倍。</li>
 <li>プラクティスは10問。1問20秒で、全体の制限時間はなし。元の数と割り算の途中が両方表示され、間違えても時間内ならやり直せる。</li>
+<li>60秒チャレンジの得点がそのレベルの10位以内なら、名前を入れてランキングに登録できる。</li>
 <li>練習（5問）は時間無制限。割ったあとの残りの数が表示され、間違えてもやり直せる。</li>
 <li>ミスした数は「苦手を復習」にたまり、プラクティスや練習で一発正解すると消える。</li>
 <li>キーボード：A S D F／J K L ;、スペースで「残りは素数」、Escで休止。</li>
@@ -177,7 +192,7 @@ const FOCUS=POOL.map((a,i)=>i?a.filter(n=>Math.max(...factor(n))>LV[i-1].m):a);
 const blk=p=>`<span class="blk" style="--c:${COL[P.indexOf(p)]||'#fff'}">${p}</span>`;
 
 const KEYNAME='prime-split-v1';
-let D={lv:0,snd:true,hist:[],weak:{},tot:{plays:0,ok:0,miss:0,combo:0},best:[0,0,0,0],most:[0,0,0,0]};
+let D={lv:0,snd:true,hist:[],weak:{},tot:{plays:0,ok:0,miss:0,combo:0},best:[0,0,0,0],most:[0,0,0,0],rank:[[],[],[],[]],name:''};
 try{const s=JSON.parse(localStorage.getItem(KEYNAME));if(s)D={...D,...s}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEYNAME,JSON.stringify(D))}catch(e){}};
 
@@ -185,12 +200,36 @@ let ac;
 const beep=(fs,type='triangle',len=.1)=>{if(!D.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
   fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*len*.8;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)})}catch(e){}};
 
-const show=id=>{for(const s of ['title','game','result','records'])$(s).hidden=s!==id;$(id).scrollTop=0};
+const show=id=>{for(const s of ['title','game','result','ranking','records'])$(s).hidden=s!==id;$(id).scrollTop=0};
 let S=null,last=null;
 
+const tabs=cur=>LV.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===cur}">Lv.${i+1}<small>${l.m}以下</small></button>`).join('');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+// 同点は先に出した人が上。10位以内でなければ0
+const place=(lv,score)=>{const p=D.rank[lv].filter(e=>e.score>=score).length+1;return score>0&&p<=10?p:0};
+let pend=null,rfrom='title';
+function ranking(lv,me=-1){
+  show('ranking');$('rt').innerHTML=tabs(lv);$('rb').textContent=rfrom==='result'?'結果にもどる':'タイトルへ';
+  $('rl').innerHTML=D.rank[lv].map((e,i)=>{const d=new Date(e.t);return `<li class="${i===me?'me':''}"><b>${i+1}位</b><span class="nm">${esc(e.name)}</span><span>${d.getMonth()+1}/${d.getDate()}</span><b>${e.score.toLocaleString()}点</b></li>`}).join('')||'<li>まだだれも登録していないよ</li>';
+}
+function askName(lv,score,ok,p){
+  pend={lv,score,ok,t:Date.now()};
+  $('nh').textContent=`Lv.${lv+1} 第${p}位！`;$('np').textContent=`${score.toLocaleString()}点でランキング入り。名前を入れてね。`;
+  $('name').value=D.name;$('nd').showModal();$('name').blur();
+  // 終了直前の連打で押してしまわないよう、少しの間ボタンを止める
+  for(const i of ['nok','nno'])$(i).disabled=true;
+  setTimeout(()=>{$('nno').disabled=false;nameOk()},700);
+}
+const nameOk=()=>{$('nok').disabled=!$('name').value.trim()};
+function entry(){
+  const name=$('name').value.trim();if(!pend||!name||$('nok').disabled)return;
+  const {lv}=pend,a=D.rank[lv],i=a.filter(e=>e.score>=pend.score).length;
+  a.splice(i,0,{name,score:pend.score,ok:pend.ok,t:pend.t});a.length=Math.min(10,a.length);
+  D.name=name;pend=null;save();$('nd').close();rfrom='result';ranking(lv,i);
+}
 function title(){
   S=null;show('title');
-  $('levels').innerHTML=LV.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===D.lv}">Lv.${i+1}<small>${l.m}以下</small></button>`).join('');
+  $('levels').innerHTML=tabs(D.lv);
   $('best').textContent=D.best[D.lv]?`Lv.${D.lv+1}のベスト ${D.best[D.lv].toLocaleString()}点・最多${D.most[D.lv]}問`:`Lv.${D.lv+1}は${LV[D.lv].m}以下の素数だけで割り切れる数`;
   const w=Object.keys(D.weak).length;$('weak').textContent=w?`苦手を復習（${w}）`:'苦手を復習';$('weak').disabled=!w;$('weak').style.opacity=w?1:.55;
   $('snd').textContent=D.snd?'音 オン':'音 オフ';
@@ -281,9 +320,11 @@ function finish(){
   $('ml').innerHTML=s.missed.map(n=>`<li><b>${n}</b><span>${expr(n)}</span></li>`).join('');
   $('redo').hidden=!s.missed.length;last.missed=s.missed;
   show('result');beep(rec?[523,659,784,1047]:[523,659],'triangle',.16);
+  const p=s.mode==='ta'?place(s.lv,s.score):0;if(p)askName(s.lv,s.score,s.ok,p);
 }
+const WIPE='記録とランキングを消す';
 function records(){
-  show('records');$('wipe').textContent='記録を消す';
+  show('records');$('wipe').textContent=WIPE;
   $('bl').innerHTML=LV.map((l,i)=>`<li><b>Lv.${i+1}</b><span>${D.best[i]?`${D.best[i].toLocaleString()}点・最多${D.most[i]}問`:'まだ記録なし'}</span></li>`).join('');
   const t=D.tot;$('ts').innerHTML=cells([['プレイ',t.plays],['正解',t.ok],['正答率',rate(t.ok,t.miss)],['最大コンボ',t.combo]]);
   $('hl').innerHTML=D.hist.map(h=>{const d=new Date(h.t);return `<li><span>${d.getMonth()+1}/${d.getDate()} Lv.${h.lv+1}</span><span>${h.ok}問・ミス${h.miss}</span><b>${h.score.toLocaleString()}点</b></li>`}).join('')||'<li>チャレンジするとここに残ります</li>';
@@ -298,13 +339,20 @@ on('start',()=>{beep([523]);begin('ta')});on('practice',()=>{beep([523]);begin('
 on('drill',()=>{beep([523]);begin('pt')});
 on('weak',()=>begin('pr',Object.keys(D.weak).map(Number)));
 on('snd',()=>{D.snd=!D.snd;save();title();beep([660])});
+on('rank',()=>{rfrom='title';ranking(D.lv)});
+on('rt',e=>{const b=e.target.closest('button');if(b)ranking(+b.dataset.i)});
+on('rb',()=>rfrom==='result'?show('result'):title());
+on('nok',entry);on('nno',()=>$('nd').close());
+$('name').addEventListener('input',nameOk);
+$('name').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)entry()});
+$('nd').addEventListener('close',()=>{pend=null});
 on('rec',records);on('back',title);on('home',title);
 on('again',()=>begin(last.mode,last.list));on('redo',()=>begin('pr',last.missed));
 on('help',()=>$('hd').showModal());on('hc',()=>$('hd').close());
 on('pause',pause);on('resume',resume);on('quit',()=>{resume();title()});
 $('pd').addEventListener('cancel',e=>{e.preventDefault();resume()});
-on('wipe',()=>{if($('wipe').textContent==='記録を消す'){$('wipe').textContent='本当に消す？もう一度押すと消えます';return}
-  D={...D,hist:[],weak:{},tot:{plays:0,ok:0,miss:0,combo:0},best:[0,0,0,0],most:[0,0,0,0]};save();records()});
+on('wipe',()=>{if($('wipe').textContent===WIPE){$('wipe').textContent='本当に消す？もう一度押すと消えます';return}
+  D={...D,hist:[],weak:{},tot:{plays:0,ok:0,miss:0,combo:0},best:[0,0,0,0],most:[0,0,0,0],rank:[[],[],[],[]]};save();records()});
 $('keys').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&e.button===0)press(+b.dataset.p)});
 $('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)press(+b.dataset.p)});
 addEventListener('keydown',e=>{
