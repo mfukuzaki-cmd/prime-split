@@ -171,7 +171,7 @@ dialog li{margin-bottom:8px}dialog ul{padding-left:1.3em}
 <li>チャレンジは60秒。1問10秒を超えるか、違うボタンを押すとミスで次の問題へ。答えの表示中は時計が止まる。</li>
 <li>得点＝（素因数の個数×100＋残り秒×10）×コンボ倍率。倍率は1連続ごとに0.1ずつ上がり、最大2倍。</li>
 <li>プラクティスは10問。1問20秒で、全体の制限時間はなし。元の数と割り算の途中が両方表示され、間違えても時間内ならやり直せる。</li>
-<li>60秒チャレンジの得点がそのレベルの10位以内なら、名前を入れてランキングに登録できる。</li>
+<li>60秒チャレンジの得点がそのレベルの3位以内なら、名前を入れてランキングに登録できる。</li>
 <li>練習（5問）は時間無制限。割ったあとの残りの数が表示され、間違えてもやり直せる。</li>
 <li>ミスした数は「苦手を復習」にたまり、プラクティスや練習で一発正解すると消える。</li>
 <li>キーボード：A S D F／J K L ;、スペースで「残りは素数」、Escで休止。</li>
@@ -194,6 +194,8 @@ const blk=p=>`<span class="blk" style="--c:${COL[P.indexOf(p)]||'#fff'}">${p}</s
 const KEYNAME='prime-split-v1';
 let D={lv:0,snd:true,hist:[],weak:{},tot:{plays:0,ok:0,miss:0,combo:0},best:[0,0,0,0],most:[0,0,0,0],rank:[[],[],[],[]],name:''};
 try{const s=JSON.parse(localStorage.getItem(KEYNAME));if(s)D={...D,...s}}catch(e){}
+const TOP=3; // ランキングに残す人数
+D.rank=D.rank.map(a=>a.slice(0,TOP));
 const save=()=>{try{localStorage.setItem(KEYNAME,JSON.stringify(D))}catch(e){}};
 
 let ac;
@@ -205,8 +207,8 @@ let S=null,last=null;
 
 const tabs=cur=>LV.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===cur}">Lv.${i+1}<small>${l.m}以下</small></button>`).join('');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-// 同点は先に出した人が上。10位以内でなければ0
-const place=(lv,score)=>{const p=D.rank[lv].filter(e=>e.score>=score).length+1;return score>0&&p<=10?p:0};
+// 同点は先に出した人が上。TOP位以内でなければ0
+const place=(lv,score)=>{const p=D.rank[lv].filter(e=>e.score>=score).length+1;return score>0&&p<=TOP?p:0};
 let pend=null,rfrom='title';
 function ranking(lv,me=-1){
   show('ranking');$('rt').innerHTML=tabs(lv);$('rb').textContent=rfrom==='result'?'結果にもどる':'タイトルへ';
@@ -224,7 +226,7 @@ const nameOk=()=>{$('nok').disabled=!$('name').value.trim()};
 function entry(){
   const name=$('name').value.trim();if(!pend||!name||$('nok').disabled)return;
   const {lv}=pend,a=D.rank[lv],i=a.filter(e=>e.score>=pend.score).length;
-  a.splice(i,0,{name,score:pend.score,ok:pend.ok,t:pend.t});a.length=Math.min(10,a.length);
+  a.splice(i,0,{name,score:pend.score,ok:pend.ok,t:pend.t});a.length=Math.min(TOP,a.length);
   D.name=name;pend=null;save();$('nd').close();rfrom='result';ranking(lv,i);
 }
 function title(){
